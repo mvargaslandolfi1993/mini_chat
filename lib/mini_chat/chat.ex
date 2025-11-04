@@ -113,4 +113,15 @@ defmodule MiniChat.Chat do
   end
 
   def broadcast_message({:error, _changeset} = error, _event), do: error
+
+  @doc """
+  Broadcasts a user typing event to all subscribers of a room.
+  """
+  def broadcast_typing(room, username) do
+    Phoenix.PubSub.broadcast(
+      MiniChat.PubSub,
+      "room:#{room}",
+      {:user_typing, username}
+    )
+  end
 end

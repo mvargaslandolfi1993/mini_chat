@@ -23,6 +23,7 @@ defmodule MiniChatWeb.ChatLive do
          |> assign(:room, room)
          |> assign(:username, username)
          |> assign(:messages, messages)
+         |> assign(:typing_user, nil)
          |> assign(:form, to_form(Chat.change_message(%Chat.Message{})))}
 
       _other ->
@@ -68,6 +69,30 @@ defmodule MiniChatWeb.ChatLive do
     {:noreply, assign(socket, :username, new_username)}
   end
 
+  @impl true
+  def handle_event("typing", _params, socket) do
+    Chat.broadcast_typing(socket.assigns.room, socket.assigns.username)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:user_typing, username}, socket) do
+    if(username != socket.assigns.username) do
+      Process.send_after(self(), {:clear_typing, username}, 3000)
+      {:noreply, assign(socket, :typing_user, username)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  @impl true
+  def handle_info({:clear_typing, username}, socket) do
+    if(socket.assigns[:typing_user] == username) do
+      {:noreply, assign(socket, :typing_user, nil)}
+    else
+      {:noreply, socket}
+    end
+  end
   # Receive new messages via PubSub
   @impl true
   def handle_info({:new_message, message}, socket) do
@@ -177,6 +202,13 @@ defmodule MiniChatWeb.ChatLive do
         <div id="scroll-anchor" phx-hook="ScrollToBottom"></div>
       </div>
 
+      <div class="flex items-center justify-end max-w-5xl w-full mx-auto px-4 py-4">
+        <%= if @typing_user do %>
+            <span class="text-xs text-gray-500">
+              {@typing_user} is typing... 💬
+            </span>
+          <% end %>
+        </div>
       <!-- Input Area -->
       <div class="border-t border-gray-200 bg-white shadow-2xl">
         <div class="max-w-5xl mx-auto px-6 py-4">
@@ -188,6 +220,7 @@ defmodule MiniChatWeb.ChatLive do
                 name="message[content]"
                 value=""
                 placeholder="Type your message here..."
+                phx-change="typing"
                 autocomplete="off"
                 class="flex-1 rounded-2xl border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-5 py-3 text-base transition-all outline-none"
               />
