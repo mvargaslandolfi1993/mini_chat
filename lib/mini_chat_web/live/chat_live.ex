@@ -99,7 +99,7 @@ defmodule MiniChatWeb.ChatLive do
             </div>
             <div class="flex items-center gap-3">
               <div class="text-left">
-                <p class="text-xs text-blue-200 uppercase tracking-wide">Usuario</p>
+                <p class="text-xs text-blue-200 uppercase tracking-wide">User</p>
                 <p class="font-semibold text-lg">{@username}</p>
               </div>
               <div class="bg-white/20 rounded-full p-2 backdrop-blur-sm">
@@ -187,7 +187,7 @@ defmodule MiniChatWeb.ChatLive do
                 id="message-input"
                 name="message[content]"
                 value=""
-                placeholder="Escribe tu mensaje aquí..."
+                placeholder="Type your message here..."
                 autocomplete="off"
                 class="flex-1 rounded-2xl border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-5 py-3 text-base transition-all outline-none"
               />
@@ -195,12 +195,12 @@ defmodule MiniChatWeb.ChatLive do
                 type="submit"
                 class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
               >
-                Enviar 📤
+                Send 📤
               </button>
             </div>
           </.form>
           <p class="text-xs text-gray-500 mt-2 text-center">
-            Presiona Enter para enviar
+            Press Enter to send
           </p>
         </div>
       </div>

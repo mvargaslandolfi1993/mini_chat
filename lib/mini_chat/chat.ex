@@ -1,6 +1,6 @@
 defmodule MiniChat.Chat do
   @moduledoc """
-  The Chat context - maneja toda la lógica relacionada con mensajes y salas.
+  The Chat context - handles all logic related to messages and rooms.
   """
 
   import Ecto.Query, warn: false
@@ -8,15 +8,15 @@ defmodule MiniChat.Chat do
   alias MiniChat.Chat.Message
 
   @doc """
-  Lista todos los mensajes (para admin o debugging).
+  Lists all messages (for admin or debugging).
   """
   def list_messages do
     Repo.all(Message)
   end
 
   @doc """
-  Lista mensajes de una sala específica, ordenados por fecha (más recientes primero).
-  Limita a los últimos N mensajes (default: 100).
+  Lists messages from a specific room, ordered by date (most recent first).
+  Limits to the last N messages (default: 100).
   """
   def list_messages_by_room(room, limit \\ 100) do
     Message
@@ -24,18 +24,18 @@ defmodule MiniChat.Chat do
     |> order_by([m], desc: m.inserted_at)
     |> limit(^limit)
     |> Repo.all()
-    |> Enum.reverse()  # Revertir para mostrar más antiguos arriba
+    |> Enum.reverse()  # Reverse to show oldest first
   end
 
   @doc """
-  Obtiene los últimos N mensajes de una sala (para cargar inicial).
+  Gets the last N messages from a room (for initial load).
   """
   def get_recent_messages(room, limit \\ 50) do
     list_messages_by_room(room, limit)
   end
 
   @doc """
-  Lista todas las salas activas (con al menos un mensaje).
+  Lists all active rooms (with at least one message).
   """
   def list_active_rooms do
     Message
@@ -46,7 +46,7 @@ defmodule MiniChat.Chat do
   end
 
   @doc """
-  Cuenta mensajes en una sala.
+  Counts messages in a room.
   """
   def count_messages_in_room(room) do
     Message
@@ -55,12 +55,12 @@ defmodule MiniChat.Chat do
   end
 
   @doc """
-  Obtiene un mensaje por ID.
+  Gets a message by ID.
   """
   def get_message!(id), do: Repo.get!(Message, id)
 
   @doc """
-  Crea un mensaje y lo guarda en la BD.
+  Creates a message and saves it to the database.
   """
   def create_message(attrs) do
     %Message{}
@@ -69,7 +69,7 @@ defmodule MiniChat.Chat do
   end
 
   @doc """
-  Actualiza un mensaje (por si queremos editar/moderar).
+  Updates a message (in case we want to edit/moderate).
   """
   def update_message(%Message{} = message, attrs) do
     message
@@ -78,29 +78,29 @@ defmodule MiniChat.Chat do
   end
 
   @doc """
-  Elimina un mensaje (por si queremos moderar).
+  Deletes a message (in case we want to moderate).
   """
   def delete_message(%Message{} = message) do
     Repo.delete(message)
   end
 
   @doc """
-  Retorna un changeset para trackear cambios en mensajes.
+  Returns a changeset for tracking message changes.
   """
   def change_message(%Message{} = message, attrs \\ %{}) do
     Message.changeset(message, attrs)
   end
 
   @doc """
-  Suscribe el proceso actual al PubSub topic de una sala.
-  Esto permite recibir mensajes en tiempo real.
+  Subscribes the current process to a room's PubSub topic.
+  This allows receiving messages in real-time.
   """
   def subscribe(room) do
     Phoenix.PubSub.subscribe(MiniChat.PubSub, "room:#{room}")
   end
 
   @doc """
-  Publica un mensaje nuevo a todos los suscritos de una sala.
+  Broadcasts a new message to all subscribers of a room.
   """
   def broadcast_message({:ok, message}, event) do
     Phoenix.PubSub.broadcast(
