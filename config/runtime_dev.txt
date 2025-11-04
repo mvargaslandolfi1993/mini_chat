@@ -1,0 +1,5 @@
+# Support DATABASE_URL in dev mode
+if config_env() == :dev and System.get_env("DATABASE_URL") do
+  config :mini_chat, MiniChat.Repo, url: System.get_env("DATABASE_URL")
+end
+

@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: mini_chat_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mini_chat_dev
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mini_chat_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mini_chat_app
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - mix_cache:/root/.mix
+      - hex_cache:/root/.hex
+      - node_cache:/root/.npm
+    environment:
+      MIX_ENV: dev
+      # Database configuration via URL (overrides config/dev.exs)
+      DATABASE_URL: postgres://postgres:postgres@db:5432/mini_chat_dev
+      PHX_HOST: localhost
+      PHX_SERVER: true
+    ports:
+      - "4000:4000"
+    command: >
+      sh -lc "
+        if [ ! -f mix.exs ]; then
+          echo 'Y' | mix phx.new . --app mini_chat --database postgres --no-install &&
+          echo 'Phoenix project created!';
+        fi &&
+        mix deps.get &&
+        mix ecto.create --quiet 2>/dev/null || true &&
+        mix phx.server
+      "
+
+volumes:
+  db_data:
+  mix_cache:
+  hex_cache:
+  node_cache:
