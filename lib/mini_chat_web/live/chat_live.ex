@@ -7,15 +7,15 @@ defmodule MiniChatWeb.ChatLive do
   def mount(params, _session, socket) do
     case params do
       %{"room" => room} ->
-        # Suscribirse al topic de la sala para recibir mensajes en tiempo real
+        # Subscribe to room topic for real-time messages
         if connected?(socket) do
           Chat.subscribe(room)
         end
 
-        # Obtener username de los parámetros de la URL o asignar "Anónimo"
+        # Get username from URL params or assign "Anonymous"
         username = params["username"] || "Anónimo"
 
-        # Cargar mensajes recientes de la sala
+        # Load recent messages from the room
         messages = Chat.get_recent_messages(room, 50)
 
         {:ok,
@@ -26,7 +26,7 @@ defmodule MiniChatWeb.ChatLive do
          |> assign(:form, to_form(Chat.change_message(%Chat.Message{})))}
 
       _other ->
-        # Redirigir a lobby si no hay sala especificada
+        # Redirect to lobby if no room specified
         {:ok, push_navigate(socket, to: ~p"/chat/lobby")}
     end
   end
@@ -35,11 +35,11 @@ defmodule MiniChatWeb.ChatLive do
   def handle_event("send_message", %{"message" => message_params}, socket) do
     content = String.trim(message_params["content"] || "")
 
-    # No enviar mensajes vacíos
+    # Don't send empty messages
     if content == "" do
       {:noreply, socket}
     else
-      # Construir el mensaje con username y room actuales
+      # Build message with current username and room
       attrs = %{
         username: socket.assigns.username,
         content: content,
@@ -48,10 +48,10 @@ defmodule MiniChatWeb.ChatLive do
 
       case Chat.create_message(attrs) do
         {:ok, message} ->
-          # Broadcast el mensaje a todos en la sala
+          # Broadcast message to everyone in the room
           Chat.broadcast_message({:ok, message}, :new_message)
 
-          # Limpiar el formulario y hacer push event para scroll
+          # Clear form and push scroll event
           {:noreply,
            socket
            |> assign(:form, to_form(Chat.change_message(%Chat.Message{})))
@@ -68,7 +68,7 @@ defmodule MiniChatWeb.ChatLive do
     {:noreply, assign(socket, :username, new_username)}
   end
 
-  # Recibir mensajes nuevos vía PubSub
+  # Receive new messages via PubSub
   @impl true
   def handle_info({:new_message, message}, socket) do
     {:noreply,
@@ -81,7 +81,7 @@ defmodule MiniChatWeb.ChatLive do
   def render(assigns) do
     ~H"""
     <div class="h-screen flex flex-col bg-gradient-to-br from-gray-50 to-blue-50">
-      <!-- Header Mejorado -->
+      <!-- Header -->
       <div class="bg-gradient-to-r from-blue-600 via-blue-700 to-purple-600 text-white shadow-xl">
         <div class="max-w-5xl mx-auto px-6 py-5">
           <div class="flex items-center justify-between">
@@ -110,7 +110,7 @@ defmodule MiniChatWeb.ChatLive do
         </div>
       </div>
 
-      <!-- Messages Area Mejorada -->
+      <!-- Messages Area -->
       <div class="flex-1 overflow-y-auto max-w-5xl w-full mx-auto px-4 py-6" id="chat-scroll-container">
         <div class="space-y-4" id="messages-container" phx-update="append">
           <%= for message <- @messages do %>
@@ -119,7 +119,7 @@ defmodule MiniChatWeb.ChatLive do
               class={"flex gap-3 #{if message.username == @username, do: "justify-end", else: "justify-start"} animate-fade-in"}
             >
               <%= if message.username != @username do %>
-                <!-- Avatar para otros usuarios -->
+                <!-- Avatar for other users -->
                 <div class="flex-shrink-0">
                   <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-blue-500 flex items-center justify-center text-white font-bold shadow-md">
                     {String.first(message.username)}
@@ -163,7 +163,7 @@ defmodule MiniChatWeb.ChatLive do
               </div>
 
               <%= if message.username == @username do %>
-                <!-- Avatar para usuario actual -->
+                <!-- Avatar for current user -->
                 <div class="flex-shrink-0">
                   <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-md">
                     {String.first(message.username)}
@@ -173,11 +173,11 @@ defmodule MiniChatWeb.ChatLive do
             </div>
           <% end %>
         </div>
-        <!-- Elemento para scroll automático -->
+        <!-- Element for auto-scroll -->
         <div id="scroll-anchor" phx-hook="ScrollToBottom"></div>
       </div>
 
-      <!-- Input Area Mejorada -->
+      <!-- Input Area -->
       <div class="border-t border-gray-200 bg-white shadow-2xl">
         <div class="max-w-5xl mx-auto px-6 py-4">
           <.form for={@form} phx-submit="send_message" phx-hook="ChatForm" id="chat-form">
@@ -222,12 +222,12 @@ defmodule MiniChatWeb.ChatLive do
         animation: fade-in 0.3s ease-out;
       }
 
-      /* Smooth scroll para el contenedor de mensajes */
+      /* Smooth scroll for messages container */
       #chat-scroll-container {
         scroll-behavior: smooth;
       }
 
-      /* Ocultar scrollbar pero mantener funcionalidad */
+      /* Hide scrollbar but keep functionality */
       #chat-scroll-container::-webkit-scrollbar {
         width: 8px;
       }

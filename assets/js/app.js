@@ -6,10 +6,10 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/mini_chat"
 import topbar from "../vendor/topbar"
 
-// Hooks para funcionalidad del chat
+// Hooks for chat functionality
 let Hooks = {}
 
-// Hook para auto-scroll al final del chat
+// Hook for auto-scroll to bottom of chat
 Hooks.ScrollToBottom = {
   mounted() {
     this.scrollToBottom()
@@ -27,13 +27,13 @@ Hooks.ScrollToBottom = {
   }
 }
 
-// Hook para el formulario de chat
+// Hook for chat form
 Hooks.ChatForm = {
   mounted() {
     const form = this.el
     const input = document.getElementById("message-input")
 
-    // Limpiar el input después de enviar
+    // Clear input after submit
     form.addEventListener("submit", () => {
       setTimeout(() => {
         if (input) {
@@ -43,7 +43,7 @@ Hooks.ChatForm = {
       }, 50)
     })
 
-    // Escuchar evento de scroll personalizado desde el servidor
+    // Listen for custom scroll event from server
     this.handleEvent("scroll-to-bottom", () => {
       const chatContainer = document.getElementById("chat-scroll-container")
       if (chatContainer) {
