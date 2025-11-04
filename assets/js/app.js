@@ -6,9 +6,10 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/mini_chat"
 import topbar from "../vendor/topbar"
 
-// Hook para auto-scroll al final del chat cuando llegan mensajes nuevos
+// Hooks para funcionalidad del chat
 let Hooks = {}
 
+// Hook para auto-scroll al final del chat
 Hooks.ScrollToBottom = {
   mounted() {
     this.scrollToBottom()
@@ -17,10 +18,40 @@ Hooks.ScrollToBottom = {
     this.scrollToBottom()
   },
   scrollToBottom() {
-    const container = document.getElementById("messages-container")
-    if (container) {
-      container.scrollIntoView({ behavior: "smooth", block: "end" })
+    const chatContainer = document.getElementById("chat-scroll-container")
+    if (chatContainer) {
+      setTimeout(() => {
+        chatContainer.scrollTop = chatContainer.scrollHeight
+      }, 100)
     }
+  }
+}
+
+// Hook para el formulario de chat
+Hooks.ChatForm = {
+  mounted() {
+    const form = this.el
+    const input = document.getElementById("message-input")
+
+    // Limpiar el input después de enviar
+    form.addEventListener("submit", () => {
+      setTimeout(() => {
+        if (input) {
+          input.value = ""
+          input.focus()
+        }
+      }, 50)
+    })
+
+    // Escuchar evento de scroll personalizado desde el servidor
+    this.handleEvent("scroll-to-bottom", () => {
+      const chatContainer = document.getElementById("chat-scroll-container")
+      if (chatContainer) {
+        setTimeout(() => {
+          chatContainer.scrollTop = chatContainer.scrollHeight
+        }, 100)
+      }
+    })
   }
 }
 
