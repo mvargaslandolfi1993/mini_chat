@@ -1,15 +1,75 @@
 # MiniChat
 
-To start your Phoenix server:
+A real-time chat application built with Phoenix LiveView, Elixir, and PostgreSQL.
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+## Features
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+- **Real-time messaging** - Instant message delivery using Phoenix PubSub
+- **Multiple chat rooms** - Create and join different conversation rooms
+- **Message persistence** - All messages stored in PostgreSQL
+- **Username support** - Set your display name in each room
+- **Message history** - Loads last 50 messages when joining a room
+- **Auto-scroll** - Automatically scrolls to newest messages
 
-Ready to run in production? Please [check our deployment guides](https://hexdocs.pm/phoenix/deployment.html).
+## Tech Stack
 
-## Learn more
+- **Elixir** 1.16
+- **Phoenix** 1.8.1 with LiveView
+- **PostgreSQL** 15
+- **Docker** & Docker Compose
+
+## Prerequisites
+
+- Docker
+- Docker Compose
+
+## Getting Started
+
+Start the application with Docker Compose:
+
+```bash
+docker-compose up
+```
+
+The application will be available at [`http://localhost:4000`](http://localhost:4000)
+
+## Development
+
+### Accessing the app container
+
+```bash
+docker-compose exec app sh
+```
+
+### Running commands inside the container
+
+```bash
+# Run migrations
+docker-compose exec app mix ecto.migrate
+
+# Run tests
+docker-compose exec app mix test
+
+# Open IEx console
+docker-compose exec app iex -S mix
+
+# Run precommit checks (format, compile, test)
+docker-compose exec app mix precommit
+```
+
+### Stopping the application
+
+```bash
+docker-compose down
+```
+
+### Resetting the database
+
+```bash
+docker-compose exec app mix ecto.reset
+```
+
+## Learn More
 
 * Official website: https://www.phoenixframework.org/
 * Guides: https://hexdocs.pm/phoenix/overview.html
